@@ -1,8 +1,9 @@
-// Runtime config. Leave ANALYTICS_URL empty to send nothing.
-// To measure usage, create a free GoatCounter site and set e.g.
-//   ANALYTICS_URL: 'https://curbcheck.goatcounter.com/count'
+// Runtime config.
+// Usage counters: free Abacus API, no account. Totals are public-but-obscure
+// aggregate numbers only (no personal data). View them at /stats.html.
 window.CURBCHECK_CONFIG = {
-  ANALYTICS_URL: '',
+  COUNTER_URL: 'https://abacus.jasoncameron.dev',
+  COUNTER_NS: 'curbcheck-gw-7q4',
   OAKLAND_LAYER:
     'https://services.arcgis.com/9tC74aDHuml0x5Yz/arcgis/rest/services/OaklandDayRouteSweepingSegments/FeatureServer/0',
   BERKELEY_DATA: 'data/berkeley.json',

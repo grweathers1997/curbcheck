@@ -7,13 +7,34 @@ const CFG = window.CURBCHECK_CONFIG;
 const $ = (id) => document.getElementById(id);
 const HOME_KEY = 'curbcheck.home';
 
-// ---------- tiny analytics (no-op unless configured) ----------
-function track(event) {
-  if (!CFG.ANALYTICS_URL) return;
+// ---------- free, no-signup analytics (Abacus counters; see stats.html) ----------
+// Counts totals per event and per ISO week, plus weekly-unique devices
+// (one hit per device per week, tracked with a local flag — no IDs leave the phone).
+const NS = CFG.COUNTER_NS;
+function isoWeek(d = new Date()) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return `${t.getUTCFullYear()}w${String(Math.ceil(((t - y) / 864e5 + 1) / 7)).padStart(2, '0')}`;
+}
+function hit(key) {
+  if (!CFG.COUNTER_URL || !NS) return;
+  try { fetch(`${CFG.COUNTER_URL}/hit/${NS}/${key}`, { mode: 'cors', keepalive: true }).catch(() => {}); } catch (_) { /* ignore */ }
+}
+function onceThisWeek(flag, key) {
+  const wk = isoWeek();
   try {
-    const u = `${CFG.ANALYTICS_URL}?p=/event/${encodeURIComponent(event)}&e=true&rnd=${Math.random()}`;
-    navigator.sendBeacon ? navigator.sendBeacon(u) : fetch(u, { mode: 'no-cors' });
-  } catch (_) { /* ignore */ }
+    if (localStorage.getItem(`curbcheck.${flag}`) === wk) return;
+    localStorage.setItem(`curbcheck.${flag}`, wk);
+  } catch (_) { return; }
+  hit(`${key}-${wk}`);
+}
+function track(event) {
+  hit(`${event}-total`);
+  hit(`${event}-${isoWeek()}`);
+  if (event === 'open') onceThisWeek('seenWeek', 'wau');
+  if (event === 'open' && store.get(HOME_KEY)) onceThisWeek('homeWeek', 'wau-home');
 }
 
 // ---------- storage (wrapped: may throw in private modes) ----------
