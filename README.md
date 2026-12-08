@@ -20,7 +20,7 @@ Meters, permits, time limits, sign-photo scanning (needs an API key + a small ba
 - The posted sign always wins — the UI says so.
 
 ## Success metric
-Weekly active users with a saved street or reminder. Set `ANALYTICS_URL` in `config.js` (free GoatCounter) to count `open`, `check-*`, `save-home`, `add-reminder`.
+Weekly active users with a saved street. Counted free via Abacus (no account); see `/stats.html` for weekly users, users with a saved street, checks, saves, reminders.
 
 ## Run locally
 ```

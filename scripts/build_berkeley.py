@@ -18,8 +18,8 @@ SOURCES = [
 
 # e.g. "22 Acton W 1330 1398 2 nd Mon PM Gilman Hopkins 1300"
 ROW = re.compile(
-    r"^(?P<route>\d{1,3})\s+(?P<street>.+?)\s+(?P<side>[NSEW])\s+(?P<from>\d{1,5})\s+(?P<to>\d{1,5})\s+"
-    r"(?P<week>[1-5])\s*(?:st|nd|rd|th)\s+(?P<day>Mon|Tues?|Wed|Thurs?|Fri)\w*\s+(?P<ampm>AM|PM)\b\s*(?P<rest>.*)$",
+    r"^(?P<route>\d{1,3})\s+(?P<street>.+?)\s+(?P<side>[NSEW](?:/[NSEW])?)\s+(?P<from>\d{1,5})\s+(?:(?P<to>\d{1,5})\s+)?"
+    r"(?P<week>[1-5])\s*(?:st|nd|rd|th)\s*(?P<day>Mon|Tues?|Wed|Thurs?|Fri)\w*\s+(?P<ampm>AM|PM)\b\s*(?P<rest>.*)$",
     re.IGNORECASE,
 )
 
@@ -35,12 +35,20 @@ def parse_lines(lines):
             skipped.append(line)
             continue
         g = m.groupdict()
+        if "/" in g["side"]:  # both sides swept together: emit odd and even rows
+            lo = int(g["from"]); hi = int(g["to"] or g["from"])
+            base = {"route": g["route"], "street": g["street"].strip(), "week": int(g["week"]),
+                    "day": g["day"][:3].title(), "ampm": g["ampm"].upper(), "between": g["rest"].strip()}
+            ev_lo, od_lo = (lo if lo % 2 == 0 else lo + 1), (lo if lo % 2 else lo + 1)
+            rows.append({**base, "side": g["side"], "from": ev_lo, "to": hi})
+            rows.append({**base, "side": g["side"], "from": od_lo, "to": hi})
+            continue
         rows.append({
             "route": g["route"],
             "street": g["street"].strip(),
             "side": g["side"].upper(),
             "from": int(g["from"]),
-            "to": int(g["to"]),
+            "to": int(g["to"] or g["from"]),
             "week": int(g["week"]),
             "day": g["day"][:3].title(),
             "ampm": g["ampm"].upper(),
