@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>curbcheck — Can I park here?</title>
+<meta name="description" content="Street-sweeping answers for Oakland and Berkeley. Can I park here, and until when?">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1><span class="logo">●</span> curbcheck</h1>
+  <p class="tag">Street sweeping · Oakland &amp; Berkeley</p>
+</header>
+
+<main>
+  <section id="home-card" class="card hidden" aria-live="polite"></section>
+
+  <section class="card search">
+    <button id="locate" class="primary">📍 Check where I am</button>
+    <form id="addr-form" autocomplete="off">
+      <input id="addr" type="search" placeholder="or type an address, e.g. 2400 Acton St, Berkeley" aria-label="Address">
+      <button type="submit">Check</button>
+    </form>
+  </section>
+
+  <section id="result" class="card hidden" aria-live="polite"></section>
+
+  <div id="map" aria-label="Map"></div>
+
+  <p class="fine">
+    Built on city open data (Oakland Public Works, City of Berkeley). Schedules can be out of date
+    and holidays vary — <strong>the posted sign always wins</strong>. Not affiliated with either city.
+  </p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="config.js"></script>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
