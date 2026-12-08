@@ -20,6 +20,10 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: main }   # workflow_run would otherwise check out the pre-refresh commit
       - run: mkdir -p _site && cp -r CNAME index.html stats.html styles.css config.js sw.js manifest.webmanifest icon.svg src data _site/ 2>/dev/null || true
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Build street pages + sitemap
+        run: node scripts/build_pages.mjs _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }

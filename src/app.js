@@ -180,11 +180,20 @@ async function check(place, source) {
     <div class="actions">
       <button id="save-home">⭐ This is my street</button>
       <button id="add-cal">📅 Remind me</button>
+      <button id="share">🔗 Share</button>
     </div>
     <p class="note">Reminders go into your phone's calendar (alerts 12h and 1h before). Hours are approximate — the posted sign wins.</p>`;
   $('save-home').onclick = () => {
     store.set(HOME_KEY, { place, savedAt: Date.now() });
     track('save-home'); renderHome(); $('save-home').textContent = '✓ Saved';
+  };
+  $('share').onclick = async () => {
+    const url = `${location.origin}/?a=${encodeURIComponent(place.label || data.street)}`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'curbchecker', text: 'Street sweeping for this block:', url });
+      else { await navigator.clipboard.writeText(url); $('share').textContent = '✓ Link copied'; }
+      track('share');
+    } catch (_) { /* cancelled */ }
   };
   $('add-cal').onclick = () => {
     const s = sides[0];
@@ -235,6 +244,11 @@ $('addr-form').onsubmit = async (e) => {
 };
 renderHome();
 track('open');
+// Deep link: /?a=<address> opens straight to that block's answer (shareable).
+try {
+  const a = new URLSearchParams(location.search).get('a');
+  if (a) { $('addr').value = a; $('addr-form').requestSubmit(); }
+} catch (_) { /* ignore */ }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // exported for debugging in console
