@@ -1,0 +1,162 @@
+// Generate one static page per street (Berkeley + Oakland), city indexes, sitemap and robots.
+// Runs in the deploy workflow:  node scripts/build_pages.mjs <outDir>
+// Oakland data is fetched from the city's ArcGIS layer at build time; if that fails the
+// Berkeley pages still build (the deploy never fails because of Oakland).
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseOaklandDay, parseBerkeleyDay, describeRule } from '../src/schedule.js';
+
+const SITE = 'https://curbchecker.app';
+const OAK_LAYER = 'https://services.arcgis.com/9tC74aDHuml0x5Yz/arcgis/rest/services/OaklandDayRouteSweepingSegments/FeatureServer/0';
+
+export const slug = (s) => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const titleCase = (s) => String(s).toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (m, n, x) => n + x.toLowerCase());
+
+// ---------- load ----------
+export function berkeleyStreets(rows) {
+  const by = new Map();
+  for (const r of rows) {
+    const rule = parseBerkeleyDay(r.week, r.day);
+    if (!rule) continue;
+    const name = titleCase(r.street);
+    if (!by.has(name)) by.set(name, []);
+    by.get(name).push({
+      range: `${r.from}–${r.to}`, lo: r.from,
+      side: r.side.includes('/') ? 'Both sides' : `${r.from % 2 ? 'Odd' : 'Even'} (${r.side} side)`,
+      when: `${describeRule(rule)}, ${r.ampm === 'AM' ? 'morning' : 'afternoon'}`,
+      between: String(r.between || '').replace(/\s+\d+$/, ''), rule, startHour: r.ampm === 'AM' ? 8 : 12, endHour: r.ampm === 'AM' ? 12 : 16,
+    });
+  }
+  return by;
+}
+
+export function oaklandStreets(features) {
+  const by = new Map();
+  const timeWord = (c) => (String(c || '').toUpperCase().startsWith('A') ? 'afternoon' : 'morning');
+  const hours = (c) => (String(c || '').toUpperCase().startsWith('A') ? [12, 15] : [8, 11]);
+  const seen = new Set();
+  for (const { attributes: a } of features) {
+    if (!a?.NAME) continue;
+    const name = titleCase(`${a.PREFIX ? a.PREFIX + ' ' : ''}${a.NAME}${a.TYPE ? ' ' + a.TYPE : ''}`.trim());
+    if (!by.has(name)) by.set(name, []);
+    const lo = Math.min(...[a.L_F_ADD, a.L_T_ADD, a.R_F_ADD, a.R_T_ADD].map(Number).filter((n) => n > 0)) || 0;
+    const hi = Math.max(...[a.L_F_ADD, a.L_T_ADD, a.R_F_ADD, a.R_T_ADD].map(Number).filter((n) => n > 0)) || 0;
+    for (const [parity, day, time] of [['Odd', a.DAY_ODD, a.TIME_ODD], ['Even', a.DAY_EVEN, a.TIME_EVEN]]) {
+      const rule = parseOaklandDay(day);
+      if (!rule) continue;
+      const key = `${name}|${lo}|${hi}|${parity}|${day}|${time}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const [s, e] = hours(time);
+      by.get(name).push({
+        range: lo ? `${lo}–${hi}` : '—', lo, side: `${parity} addresses`,
+        when: `${describeRule(rule)}, ${timeWord(time)}`, between: '', rule, startHour: s, endHour: e,
+      });
+    }
+  }
+  for (const [k, v] of by) if (!v.length) by.delete(k);
+  return by;
+}
+
+async function fetchOakland() {
+  const out = [];
+  for (let offset = 0; offset < 60000; offset += 2000) {
+    const q = new URLSearchParams({
+      where: '1=1', outFields: 'PREFIX,NAME,TYPE,DAY_ODD,TIME_ODD,DAY_EVEN,TIME_EVEN,L_F_ADD,L_T_ADD,R_F_ADD,R_T_ADD',
+      returnGeometry: 'false', resultOffset: String(offset), resultRecordCount: '2000', f: 'json',
+    });
+    const r = await fetch(`${OAK_LAYER}/query?${q}`);
+    const j = await r.json();
+    out.push(...(j.features || []));
+    if (!j.exceededTransferLimit) break;
+  }
+  return out;
+}
+
+// ---------- render ----------
+const CSS = `body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#111827;background:#f8fafc}
+main{max-width:720px;margin:0 auto;padding:16px}a{color:#0f766e}h1{font-size:24px;line-height:1.25;margin:8px 0}
+.brand{font-weight:700;text-decoration:none;color:#111827}.brand span{color:#0f766e}
+.cta{display:block;text-align:center;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;padding:14px;border-radius:12px;margin:14px 0}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e5e7eb;vertical-align:top}th{background:#f1f5f9;font-size:12px;color:#475569}
+.next{font-weight:600;color:#b45309}.fine{font-size:12px;color:#6b7280}.cols{columns:2;gap:24px}.cols a{display:block;padding:2px 0}`;
+
+function shell({ title, desc, canonical, body, script = '' }) {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${canonical}"><meta name="theme-color" content="#0f766e">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${canonical}"><meta property="og:type" content="website"><meta property="og:site_name" content="curbchecker">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><style>${CSS}</style></head>
+<body><main><a class="brand" href="/"><span>●</span> curbchecker</a>${body}
+<p class="fine">From city open data (City of Berkeley, Oakland Public Works). Schedules change and holidays are skipped — <b>the posted sign always wins</b>. Not affiliated with either city.</p>
+</main>${script}</body></html>`;
+}
+
+function streetPage(city, cityName, name, segs) {
+  segs.sort((a, b) => a.lo - b.lo || a.side.localeCompare(b.side));
+  const url = `${SITE}/streets/${city}/${slug(name)}/`;
+  const title = `${name} street sweeping schedule, ${cityName} | curbchecker`;
+  const first = segs[0];
+  const desc = `When is street sweeping on ${name} in ${cityName}? ${first.when} on many blocks. See every block and side, and set a free reminder.`;
+  const rows = segs.map((s, i) => `<tr><td>${esc(s.range)}${s.between ? `<br><span class="fine">${esc(s.between)}</span>` : ''}</td><td>${esc(s.side)}</td><td>${esc(s.when)}<br><span class="next" data-i="${i}"></span></td></tr>`).join('');
+  const rules = JSON.stringify(segs.map((s) => ({ ...s.rule, startHour: s.startHour, endHour: s.endHour })));
+  const body = `<h1>Street sweeping on ${esc(name)}, ${cityName}</h1>
+<p>Sweeping days for every block of ${esc(name)}. Hours are approximate — check the posted sign.</p>
+<a class="cta" href="/?a=${encodeURIComponent(`${name}, ${cityName}`)}">📍 Check my exact address &amp; set a reminder</a>
+<table><thead><tr><th>Addresses</th><th>Side</th><th>Swept</th></tr></thead><tbody>${rows}</tbody></table>
+<p><a href="/streets/${city}/">All ${cityName} streets</a></p>`;
+  const script = `<script type="module">import{nextSweep,fmtDay}from'/src/schedule.js';const R=${rules};
+document.querySelectorAll('.next').forEach(el=>{const s=nextSweep(R[+el.dataset.i]);if(s)el.textContent='Next: '+fmtDay(s.start)+' (approx.)';});</script>`;
+  return { url, html: shell({ title, desc, canonical: url, body, script }) };
+}
+
+function cityIndex(city, cityName, names) {
+  const url = `${SITE}/streets/${city}/`;
+  const body = `<h1>${cityName} street sweeping schedules</h1>
+<p>Pick your street to see its sweeping days by block and side.</p>
+<a class="cta" href="/">📍 Check where I'm parked</a>
+<div class="cols">${names.map((n) => `<a href="/streets/${city}/${slug(n)}/">${esc(n)}</a>`).join('')}</div>`;
+  return { url, html: shell({ title: `${cityName} street sweeping schedule by street | curbchecker`, desc: `Street sweeping days for ${names.length} streets in ${cityName}, by block and side of the street. Free reminders.`, canonical: url, body }) };
+}
+
+export function writeSite(outDir, cities) {
+  const urls = [`${SITE}/`];
+  const write = (rel, html) => { const p = path.join(outDir, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, html); };
+  const hub = [];
+  for (const { city, cityName, streets } of cities) {
+    if (!streets.size) continue;
+    const names = [...streets.keys()].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+    for (const n of names) {
+      const p = streetPage(city, cityName, n, streets.get(n));
+      write(`streets/${city}/${slug(n)}/index.html`, p.html);
+      urls.push(p.url);
+    }
+    const idx = cityIndex(city, cityName, names);
+    write(`streets/${city}/index.html`, idx.html);
+    urls.push(idx.url);
+    hub.push(`<li><a href="/streets/${city}/">${cityName}</a> (${names.length} streets)</li>`);
+  }
+  write('streets/index.html', shell({ title: 'Street sweeping schedules — Oakland & Berkeley | curbchecker', desc: 'Street sweeping schedules by street for Oakland and Berkeley.', canonical: `${SITE}/streets/`, body: `<h1>Street sweeping schedules</h1><ul>${hub.join('')}</ul>` }));
+  urls.push(`${SITE}/streets/`);
+  const today = new Date().toISOString().slice(0, 10);
+  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /stats.html\nSitemap: ${SITE}/sitemap.xml\n`);
+  return urls.length;
+}
+
+// ---------- main ----------
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const outDir = process.argv[2] || '_site';
+  const berkeley = berkeleyStreets(JSON.parse(fs.readFileSync('data/berkeley.json', 'utf8')).rows);
+  let oakland = new Map();
+  try { oakland = oaklandStreets(await fetchOakland()); } catch (e) { console.warn('Oakland fetch failed:', e.message); }
+  const n = writeSite(outDir, [
+    { city: 'oakland', cityName: 'Oakland', streets: oakland },
+    { city: 'berkeley', cityName: 'Berkeley', streets: berkeley },
+  ]);
+  console.log(`pages: ${n} (Oakland streets ${oakland.size}, Berkeley streets ${berkeley.size})`);
+}

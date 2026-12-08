@@ -27,7 +27,7 @@ Weekly active users with a saved street. Counted free via Abacus (no account); s
 ## Run locally
 ```
 python3 -m http.server 8000   # then open http://localhost:8000
-node --test tests/schedule.test.mjs && python -m pytest -q tests/
+node --test tests/schedule.test.mjs tests/pages.test.mjs && python -m pytest -q tests/
 ```
 
 ## Collaboration
