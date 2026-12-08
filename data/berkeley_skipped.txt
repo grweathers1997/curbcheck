@@ -1,0 +1,14 @@
+32 Bonita E/W 1900 1923 2nd Tue PM Hearst Berkeley
+34 Brookside Dr E/W 100 190 4th Tue AM Claremont Claremont
+52 Buena N/S 1521 1526 2nd Thurs PM Terminus Holly
+32 Delaware S/N 1523 1598 2nd Tue PM W Terminus California
+34 Dwight N 2801 4th Tue PM Piedmont Fernwald
+64 Etna W 2500 2698 4thFri AM Dwight Derby
+52 Grant E/W 1300 1499 2nd Thurs PM Terminus Rose
+32 Grant E/W 1301 1699 2nd Tue PM Lincoln N Terminus
+63 Hillcrest Rd N 119 3rd Fri AM Hillcrest Ct Claremont
+63 Oakvale S 25 3rd Fri AM Claremont Domingo
+43 Regent E/W 2700 2799 3rd Wed AM Stuart N.Terminus
+41 Short E/W 1600 1699 1st Wed PM Lincoln Terminus
+41 Short E/W 1800 1899 1st Wed PM Terminus Hearst
+43 Station Place E/W 853 858 3rd Wed PM Catalina Terminus
