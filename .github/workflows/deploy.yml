@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }   # workflow_run would otherwise check out the pre-refresh commit
-      - run: mkdir -p _site && cp -r index.html stats.html styles.css config.js sw.js manifest.webmanifest icon.svg src data _site/ 2>/dev/null || true
+      - run: mkdir -p _site && cp -r CNAME index.html stats.html styles.css config.js sw.js manifest.webmanifest icon.svg src data _site/ 2>/dev/null || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
