@@ -1,7 +1,7 @@
 # curbcheck
 Parking Business Idea
 
-**Can I park here, and until when?** A no-download web app for street sweeping in Oakland and Berkeley.
+Live at **https://curbchecker.app** · **Can I park here, and until when?** A no-download web app for street sweeping in Oakland and Berkeley.
 
 ## v1 scope (deliberately small)
 - One question answered: open → location or address → green/amber/red answer with the next sweep time.
