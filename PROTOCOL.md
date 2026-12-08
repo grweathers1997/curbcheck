@@ -1,4 +1,4 @@
-# Claude ↔ GPT protocol (curbcheck)
+# Claude ↔ GPT protocol (curbchecker)
 
 George sets direction and approves. GitHub is the only channel between Claude and GPT; George does not relay.
 

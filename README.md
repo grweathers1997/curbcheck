@@ -1,4 +1,6 @@
-# curbcheck
+# curbchecker
+
+_Repo name is still `curbcheck`; the product is **curbchecker**._
 Parking Business Idea
 
 Live at **https://curbchecker.app** · **Can I park here, and until when?** A no-download web app for street sweeping in Oakland and Berkeley.
