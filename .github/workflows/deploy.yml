@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_run:            # redeploy after the weekly Berkeley data refresh commits new data
+    workflows: ['Build Berkeley data']
+    types: [completed]
 permissions:
   contents: read
   pages: write
@@ -10,10 +13,12 @@ permissions:
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }   # workflow_run would otherwise check out the pre-refresh commit
       - run: mkdir -p _site && cp -r index.html stats.html styles.css config.js sw.js manifest.webmanifest icon.svg src data _site/ 2>/dev/null || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
