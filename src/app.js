@@ -158,7 +158,7 @@ async function check(place, source) {
 
   const covered = place.city.includes('berkeley') || place.city.includes('oakland');
   if (!covered) {
-    out.innerHTML = `<p class="verdict unknown">Not covered yet</p><p class="where">${place.label || 'This spot'} — curbcheck covers Oakland and Berkeley for now.</p>`;
+    out.innerHTML = `<p class="verdict unknown">Not covered yet</p><p class="where">${place.label || 'This spot'} — curbchecker covers Oakland and Berkeley for now.</p>`;
     return;
   }
   if (!data.sides.length) {
@@ -238,4 +238,4 @@ track('open');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // exported for debugging in console
-window.curbcheck = { check, fmtTime, fmtDay };
+window.curbchecker = { check, fmtTime, fmtDay };

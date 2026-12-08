@@ -1,5 +1,5 @@
 // Minimal offline shell: cache the app files; network for data.
-const CACHE = 'curbcheck-v1';
+const CACHE = 'curbchecker-v2';
 const SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'src/app.js', 'src/schedule.js', 'icon.svg', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))));
 self.addEventListener('activate', (e) => e.waitUntil(

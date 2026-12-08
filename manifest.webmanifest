@@ -1,6 +1,6 @@
 {
-  "name": "curbcheck",
-  "short_name": "curbcheck",
+  "name": "curbchecker",
+  "short_name": "curbchecker",
   "description": "Can I park here? Street sweeping for Oakland & Berkeley.",
   "start_url": "./",
   "display": "standalone",

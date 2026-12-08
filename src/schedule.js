@@ -1,4 +1,4 @@
-// curbcheck — schedule logic shared by the browser app and the tests.
+// curbchecker — schedule logic shared by the browser app and the tests.
 // Pure functions only: no DOM, no network.
 
 const DAY_INDEX = { SUN: 0, MON: 1, TUE: 2, WED: 3, THU: 4, FRI: 5, SAT: 6 };
@@ -138,9 +138,9 @@ export function buildICS({ title, rule, startHour, endHour, location, firstDate 
   const d = firstDate;
   const p = (x) => String(x).padStart(2, '0');
   const dt = (h) => `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(h)}0000`;
-  const uid = `curbcheck-${Date.now()}@curbcheck`;
+  const uid = `curbchecker-${Date.now()}@curbchecker`;
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//curbcheck//EN', 'BEGIN:VEVENT',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//curbchecker//EN', 'BEGIN:VEVENT',
     `UID:${uid}`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
     `DTSTART;TZID=America/Los_Angeles:${dt(startHour)}`,
@@ -148,7 +148,7 @@ export function buildICS({ title, rule, startHour, endHour, location, firstDate 
     `RRULE:FREQ=MONTHLY;BYDAY=${byday}`,
     `SUMMARY:${title}`,
     `LOCATION:${location}`,
-    'DESCRIPTION:Street sweeping — move your car. Check posted signs; holidays may be skipped. (curbcheck)',
+    'DESCRIPTION:Street sweeping — move your car. Check posted signs; holidays may be skipped. (curbchecker)',
     'BEGIN:VALARM', 'TRIGGER:-PT12H', 'ACTION:DISPLAY', 'DESCRIPTION:Street sweeping tomorrow — move your car', 'END:VALARM',
     'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:Street sweeping in 1 hour', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR',
