@@ -244,6 +244,11 @@ $('addr-form').onsubmit = async (e) => {
 };
 renderHome();
 track('open');
+// Channel attribution: links we share carry ?src=<channel> (e.g. email-nbhd, newsletter-d1).
+try {
+  const src = (new URLSearchParams(location.search).get('src') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+  if (src) { hit(`src-${src}-total`); hit(`src-${src}-${isoWeek()}`); }
+} catch (_) { /* ignore */ }
 // Deep link: /?a=<address> opens straight to that block's answer (shareable).
 try {
   const a = new URLSearchParams(location.search).get('a');
