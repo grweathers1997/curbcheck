@@ -1,0 +1,1 @@
+# One address or @domain per line. Anyone who says no, or bounces, goes here permanently.

@@ -1,0 +1,26 @@
+name: Daily outreach
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 17 * * 2-5'   # Tue–Fri, ~9:47am Pacific (organizations read email on weekdays)
+permissions:
+  contents: write
+concurrency: { group: outreach, cancel-in-progress: false }
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Send approved batch (dry run if no secrets)
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+        run: python scripts/send_outreach.py
+      - name: Record what was sent
+        run: |
+          git config user.name "curbchecker-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add outreach/queue.csv
+          git diff --cached --quiet || (git commit -m "outreach: record sends $(date -u +%F)" && git push)
