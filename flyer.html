@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print a street-sweeping sign for your building | curbchecker</title>
+<meta name="description" content="A free one-page sign with a QR code, for your building's lobby, mailroom or laundry room.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+  @page { size: letter; margin: 0.6in; }
+  body { margin: 0; font: 18px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111827; background: #fff; }
+  .tools { max-width: 720px; margin: 16px auto; padding: 0 16px; font-size: 15px; color: #4b5563; }
+  .tools button { font: inherit; background: #0f766e; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; }
+  .sheet { max-width: 720px; margin: 0 auto; padding: 24px 16px; text-align: center; }
+  h1 { font-size: 44px; line-height: 1.1; margin: 8px 0 6px; }
+  .street { font-size: 26px; color: #0f766e; font-weight: 700; min-height: 1em; margin: 0 0 12px; }
+  .qr { width: 300px; height: 300px; margin: 12px auto; display: block; }
+  ol { text-align: left; display: inline-block; font-size: 20px; margin: 8px auto 16px; }
+  .url { font-size: 28px; font-weight: 700; color: #0f766e; }
+  .fine { font-size: 14px; color: #4b5563; margin-top: 18px; }
+  @media print { .tools { display: none; } .sheet { padding: 0; } }
+</style>
+</head>
+<body>
+<div class="tools">
+  <p>Print this sign for a place you're allowed to post: your building's lobby, mailroom or laundry room, or a community board (ask first). Please don't put it on street signs, poles or cars.</p>
+  <p><button onclick="window.print()">Print</button> &nbsp; <a href="/">Back to curbchecker</a></p>
+</div>
+<div class="sheet">
+  <h1>When is street sweeping on this block?</h1>
+  <p class="street" id="street"></p>
+  <img class="qr" src="/qr-flyer.svg" alt="QR code for curbchecker.app">
+  <ol>
+    <li>Scan, or type your address</li>
+    <li>See the next sweeping day for your side of the street</li>
+    <li>Add a free reminder to your phone's calendar</li>
+  </ol>
+  <p class="url">curbchecker.app</p>
+  <p class="fine">Free for Oakland and Berkeley. No ads, no sign-up, nothing to buy.<br>Not affiliated with either city. The posted sign always wins.</p>
+</div>
+<script>
+  // Optional street name from ?street=, shown as plain text only.
+  const s = new URLSearchParams(location.search).get('street');
+  if (s) document.getElementById('street').textContent = s.slice(0, 60);
+</script>
+</body>
+</html>
