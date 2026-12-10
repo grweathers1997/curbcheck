@@ -81,7 +81,7 @@ main{max-width:720px;margin:0 auto;padding:16px}a{color:#0f766e}h1{font-size:24p
 .cta{display:block;text-align:center;background:#0f766e;color:#fff;text-decoration:none;font-weight:600;padding:14px;border-radius:12px;margin:14px 0}
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e5e7eb;vertical-align:top}th{background:#f1f5f9;font-size:12px;color:#475569}
-.next{font-weight:600;color:#b45309}.fine{font-size:12px;color:#6b7280}.cols{columns:2;gap:24px}.cols a{display:block;padding:2px 0}`;
+.next{font-weight:600;color:#b45309}h2{font-size:18px;margin:16px 0 4px}.answer{font-size:17px}.fine{font-size:12px;color:#6b7280}.cols{columns:2;gap:24px}.cols a{display:block;padding:2px 0}`;
 
 function shell({ title, desc, canonical, body, script = '' }) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -101,18 +101,53 @@ function streetPage(city, cityName, name, segs) {
   segs.sort((a, b) => a.lo - b.lo || a.side.localeCompare(b.side));
   const url = `${SITE}/streets/${city}/${slug(name)}/`;
   const title = `${name} street sweeping schedule, ${cityName} | curbchecker`;
-  const first = segs[0];
-  const desc = `When is street sweeping on ${name} in ${cityName}? ${first.when} on many blocks. See every block and side, and set a free reminder.`;
+  const groups = scheduleSummary(segs);
+  const top = groups[0];
+  const desc = `When is street sweeping on ${name} in ${cityName}? ${cap(top.when)}${groups.length > 1 ? ' on most blocks' : ''}. See every block and side, and set a free reminder.`;
+  const answer = summarySentence(name, groups);
   const rows = segs.map((s, i) => `<tr><td>${esc(s.range)}${s.between ? `<br><span class="fine">${esc(s.between)}</span>` : ''}</td><td>${esc(s.side)}</td><td>${esc(s.when)}<br><span class="next" data-i="${i}"></span></td></tr>`).join('');
   const rules = JSON.stringify(segs.map((s) => ({ ...s.rule, startHour: s.startHour, endHour: s.endHour, city })));
   const body = `<h1>Street sweeping on ${esc(name)}, ${cityName}</h1>
-<p>Sweeping days for every block of ${esc(name)}. Hours are approximate — check the posted sign.</p>
+<h2>When is street sweeping on ${esc(name)}?</h2>
+<p class="answer">${esc(answer)}</p>
+<p>Sweeping days for every block of ${esc(name)} are below. Hours are approximate — check the posted sign.</p>
 <a class="cta" href="/?a=${encodeURIComponent(`${name}, ${cityName}`)}">📍 Check my exact address &amp; set a reminder</a>
 <table><thead><tr><th>Addresses</th><th>Side</th><th>Swept</th></tr></thead><tbody>${rows}</tbody></table>
 <p><a href="/streets/${city}/">All ${cityName} streets</a> · <a href="/flyer.html?street=${encodeURIComponent(`${name}, ${cityName}`)}">Print a sign for your building</a> · <a href="/holidays/">Holidays with no sweeping</a></p>`;
   const script = `<script type="module">import{nextSweep,fmtDay}from'/src/schedule.js';const R=${rules};
 document.querySelectorAll('.next').forEach(el=>{const s=nextSweep(R[+el.dataset.i]);if(s)el.textContent='Next: '+fmtDay(s.start)+' (approx.)';});</script>`;
-  return { url, html: shell({ title, desc, canonical: url, body, script }) };
+  const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Street sweeping', item: `${SITE}/streets/` },
+    { '@type': 'ListItem', position: 2, name: cityName, item: `${SITE}/streets/${city}/` },
+    { '@type': 'ListItem', position: 3, name, item: url },
+  ] };
+  const ldScript = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+  return { url, html: shell({ title, desc, canonical: url, body, script: ldScript + script }) };
+}
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Group a street's segments by schedule, biggest first, so each page opens with a plain answer.
+export function scheduleSummary(segs) {
+  const by = new Map();
+  for (const s of segs) {
+    if (!by.has(s.when)) by.set(s.when, { when: s.when, ranges: new Set(), sides: new Set() });
+    const g = by.get(s.when);
+    g.ranges.add(s.lo ? Math.floor(s.lo / 100) : s.range);
+    g.sides.add(/^Odd/.test(s.side) ? 'odd' : /^Even/.test(s.side) ? 'even' : 'both');
+  }
+  return [...by.values()]
+    .map((g) => ({ when: g.when, blocks: g.ranges.size, side: g.sides.size === 1 && !g.sides.has('both') ? [...g.sides][0] : '' }))
+    .sort((a, b) => b.blocks - a.blocks || a.when.localeCompare(b.when));
+}
+
+export function summarySentence(name, groups) {
+  const DAYS = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+  const part = (g) => `${g.when.replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/g, (d) => DAYS[d])}${g.side ? `, ${g.side} addresses` : ''}`;
+  if (groups.length === 1) return `${name} is swept on the ${part(groups[0])}.`;
+  const shown = groups.slice(0, 3).map((g) => `the ${part(g)} (${g.blocks} ${g.blocks === 1 ? 'block' : 'blocks'})`);
+  const rest = groups.length > 3 ? ' A few other blocks have their own days.' : '';
+  return `Sweeping on ${name} depends on the block: ${shown.join('; ')}.${rest} Find your block in the table.`;
 }
 
 function cityIndex(city, cityName, names) {
