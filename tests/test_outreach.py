@@ -39,3 +39,12 @@ def test_render_tracks_channel():
     assert "Oakland" in subject
     assert "https://curbchecker.app/?src=email-nbhd" in body
     assert "{" not in body
+
+
+def test_followup_subject_quotes_original():
+    sent = row(1, "a@x.org", status="sent", sent_at="2027-01-05T17:00:00+00:00")
+    fu = row(2, "a@x.org", template="followup")
+    first_subject, _ = render(sent)
+    subject, body = render(fu, [sent, fu])
+    assert subject == f"Re: {first_subject}"
+    assert "{" not in body

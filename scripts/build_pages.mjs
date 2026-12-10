@@ -103,7 +103,7 @@ function streetPage(city, cityName, name, segs) {
   const first = segs[0];
   const desc = `When is street sweeping on ${name} in ${cityName}? ${first.when} on many blocks. See every block and side, and set a free reminder.`;
   const rows = segs.map((s, i) => `<tr><td>${esc(s.range)}${s.between ? `<br><span class="fine">${esc(s.between)}</span>` : ''}</td><td>${esc(s.side)}</td><td>${esc(s.when)}<br><span class="next" data-i="${i}"></span></td></tr>`).join('');
-  const rules = JSON.stringify(segs.map((s) => ({ ...s.rule, startHour: s.startHour, endHour: s.endHour })));
+  const rules = JSON.stringify(segs.map((s) => ({ ...s.rule, startHour: s.startHour, endHour: s.endHour, city })));
   const body = `<h1>Street sweeping on ${esc(name)}, ${cityName}</h1>
 <p>Sweeping days for every block of ${esc(name)}. Hours are approximate — check the posted sign.</p>
 <a class="cta" href="/?a=${encodeURIComponent(`${name}, ${cityName}`)}">📍 Check my exact address &amp; set a reminder</a>

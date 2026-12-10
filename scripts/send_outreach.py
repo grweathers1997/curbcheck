@@ -42,14 +42,23 @@ def blocked(email, dnc):
     return e in dnc or ("@" + e.split("@")[-1]) in dnc
 
 
-def render(row):
+def original_subject(row, rows):
+    """Subject of the first-contact email this follow-up answers (same address, already sent)."""
+    for r in rows or []:
+        if (r is not row and r["email"].strip().lower() == row["email"].strip().lower()
+                and r["template"] != "followup" and r["status"] == "sent"):
+            return render(r)[0]
+    return f"Free street-sweeping reminders for {row['city']}"
+
+
+def render(row, rows=None):
     text = (TPL / f"{row['template']}.md").read_text()
     src = f"email-{row['category']}".lower().replace(" ", "-")
     fields = {
         "org": row["org"], "city": row["city"], "personal_line": row["personal_line"].strip(),
         "link": f"https://curbchecker.app/?src={src}",
         "street_link": row.get("street_link") or f"https://curbchecker.app/streets/{row['city'].lower()}/?src={src}",
-        "original_subject": "",
+        "original_subject": original_subject(row, rows) if row["template"] == "followup" else "",
     }
     for k, v in fields.items():
         text = text.replace("{" + k + "}", v)
@@ -98,7 +107,7 @@ def main():
         server = smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context())
         server.login(user, pw)
     for r in picks:
-        subject, body = render(r)
+        subject, body = render(r, rows)
         if live:
             msg = EmailMessage()
             msg["From"] = f"curbchecker <{user}>"

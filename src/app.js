@@ -100,7 +100,7 @@ async function oaklandSides(place) {
     const p = parseOaklandDay(day);
     if (!p) return null;
     const [s, e] = oaklandHours(time);
-    return { label: `${parity} addresses`, parity, rule: { ...p, startHour: s, endHour: e }, hoursAssumed: true };
+    return { label: `${parity} addresses`, parity, rule: { ...p, startHour: s, endHour: e, city: 'oakland' }, hoursAssumed: true };
   };
   const sides = [mk('Odd', a.DAY_ODD, a.TIME_ODD), mk('Even', a.DAY_EVEN, a.TIME_EVEN)].filter(Boolean);
   return { sides, geoms: [f.geometry], street: `${a.NAME} ${a.TYPE || ''}`.trim() };
@@ -122,7 +122,7 @@ async function berkeleySides(place) {
     return {
       label: `${r.from % 2 ? 'Odd' : 'Even'} side (${r.from}–${r.to})`,
       parity: r.from % 2 ? 'Odd' : 'Even',
-      rule: p && { ...p, startHour: s, endHour: e }, hoursAssumed: true, between: r.between,
+      rule: p && { ...p, startHour: s, endHour: e, city: 'berkeley' }, hoursAssumed: true, between: r.between,
     };
   }).filter((x) => x.rule);
   return { sides, street: place.street };
