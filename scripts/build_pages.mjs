@@ -4,7 +4,7 @@
 // Berkeley pages still build (the deploy never fails because of Oakland).
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseOaklandDay, parseBerkeleyDay, describeRule } from '../src/schedule.js';
+import { parseOaklandDay, parseBerkeleyDay, describeRule, HOLIDAYS_BY_CITY } from '../src/schedule.js';
 
 const SITE = 'https://curbchecker.app';
 const OAK_LAYER = 'https://services.arcgis.com/9tC74aDHuml0x5Yz/arcgis/rest/services/OaklandDayRouteSweepingSegments/FeatureServer/0';
@@ -90,6 +90,7 @@ function shell({ title, desc, canonical, body, script = '' }) {
 <link rel="canonical" href="${canonical}"><meta name="theme-color" content="#0f766e">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}"><meta property="og:type" content="website"><meta property="og:site_name" content="curbchecker">
+<meta property="og:image" content="${SITE}/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><style>${CSS}</style></head>
 <body><main><a class="brand" href="/"><span>●</span> curbchecker</a>${body}
 <p class="fine">From city open data (City of Berkeley, Oakland Public Works). Schedules change and holidays are skipped — <b>the posted sign always wins</b>. Not affiliated with either city.</p>
@@ -108,7 +109,7 @@ function streetPage(city, cityName, name, segs) {
 <p>Sweeping days for every block of ${esc(name)}. Hours are approximate — check the posted sign.</p>
 <a class="cta" href="/?a=${encodeURIComponent(`${name}, ${cityName}`)}">📍 Check my exact address &amp; set a reminder</a>
 <table><thead><tr><th>Addresses</th><th>Side</th><th>Swept</th></tr></thead><tbody>${rows}</tbody></table>
-<p><a href="/streets/${city}/">All ${cityName} streets</a></p>`;
+<p><a href="/streets/${city}/">All ${cityName} streets</a> · <a href="/flyer.html?street=${encodeURIComponent(`${name}, ${cityName}`)}">Print a sign for your building</a> · <a href="/holidays/">Holidays with no sweeping</a></p>`;
   const script = `<script type="module">import{nextSweep,fmtDay}from'/src/schedule.js';const R=${rules};
 document.querySelectorAll('.next').forEach(el=>{const s=nextSweep(R[+el.dataset.i]);if(s)el.textContent='Next: '+fmtDay(s.start)+' (approx.)';});</script>`;
   return { url, html: shell({ title, desc, canonical: url, body, script }) };
@@ -121,6 +122,21 @@ function cityIndex(city, cityName, names) {
 <a class="cta" href="/">📍 Check where I'm parked</a>
 <div class="cols">${names.map((n) => `<a href="/streets/${city}/${slug(n)}/">${esc(n)}</a>`).join('')}</div>`;
   return { url, html: shell({ title: `${cityName} street sweeping schedule by street | curbchecker`, desc: `Street sweeping days for ${names.length} streets in ${cityName}, by block and side of the street. Free reminders.`, canonical: url, body }) };
+}
+
+export function holidayPage(holidays = HOLIDAYS_BY_CITY, now = new Date()) {
+  const url = `${SITE}/holidays/`;
+  const today = now.toISOString().slice(0, 10);
+  const fmt = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const list = (city) => [...holidays[city]].filter((d) => d >= today).sort().map((d) => `<li>${fmt(d)}</li>`).join('');
+  const body = `<h1>Is there street sweeping on holidays in Oakland and Berkeley?</h1>
+<p>No street sweeping on these city holidays. On every other scheduled day, sweeping goes ahead.</p>
+<a class="cta" href="/">📍 Check my block's next sweeping day</a>
+<h2>Oakland</h2><ul>${list('oakland')}</ul>
+<p class="fine">From the City of Oakland's street sweeping page.</p>
+<h2>Berkeley</h2><ul>${list('berkeley')}</ul>
+<p class="fine">From the City of Berkeley's official holiday list. Berkeley doesn't publish a separate sweeping list, so check the posted sign around "reduced service days".</p>`;
+  return { url, html: shell({ title: 'Street sweeping holidays, Oakland & Berkeley | curbchecker', desc: 'Is there street sweeping on Christmas, New Year\'s Day and other holidays in Oakland and Berkeley? The no-sweeping days for each city.', canonical: url, body }) };
 }
 
 export function writeSite(outDir, cities) {
@@ -140,6 +156,9 @@ export function writeSite(outDir, cities) {
     urls.push(idx.url);
     hub.push(`<li><a href="/streets/${city}/">${cityName}</a> (${names.length} streets)</li>`);
   }
+  const hol = holidayPage();
+  write('holidays/index.html', hol.html);
+  urls.push(hol.url);
   write('streets/index.html', shell({ title: 'Street sweeping schedules — Oakland & Berkeley | curbchecker', desc: 'Street sweeping schedules by street for Oakland and Berkeley.', canonical: `${SITE}/streets/`, body: `<h1>Street sweeping schedules</h1><ul>${hub.join('')}</ul>` }));
   urls.push(`${SITE}/streets/`);
   const today = new Date().toISOString().slice(0, 10);

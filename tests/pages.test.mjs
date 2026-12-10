@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { slug, berkeleyStreets, oaklandStreets, writeSite } from '../scripts/build_pages.mjs';
+import { slug, berkeleyStreets, oaklandStreets, writeSite, holidayPage } from '../scripts/build_pages.mjs';
 
 const OAK = [
   { attributes: { NAME: 'COLLEGE', TYPE: 'AVE', DAY_ODD: 'M13', TIME_ODD: 'M3', DAY_EVEN: 'T13', TIME_EVEN: 'A1', L_F_ADD: 5401, L_T_ADD: 5499, R_F_ADD: 5400, R_T_ADD: 5498 } },
@@ -38,4 +38,12 @@ test('real berkeley data builds pages + sitemap', () => {
   const sm = fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8');
   assert.equal((sm.match(/<loc>/g) || []).length, n);
   assert.match(fs.readFileSync(path.join(dir, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/curbchecker.app\/sitemap.xml/);
+});
+
+test('holiday page lists upcoming no-sweep days per city', () => {
+  const { html, url } = holidayPage(undefined, new Date('2026-12-10T12:00:00'));
+  assert.equal(url, 'https://curbchecker.app/holidays/');
+  assert.match(html, /Friday, December 25, 2026/);
+  assert.match(html, /Thursday, September 9, 2027/); // Oakland-only (Admission Day)
+  assert.ok(!html.includes('2026-11-26'));
 });
