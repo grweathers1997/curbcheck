@@ -15,6 +15,7 @@
 | Weekly summary email to George | scheduled task | Mondays | Yes |
 
 ## Outreach categories (George approves each new category)
+Approved by George, 2026-12-09: `housing`, `council`.
 1. `nbhd`: neighborhood associations and councils (Oakland NCPCs, Berkeley neighborhood associations)
 2. `housing`: UC Berkeley housing, student co-ops, tenant unions, property managers' public contact lines
 3. `library`: branch libraries (resource lists, bulletin boards)

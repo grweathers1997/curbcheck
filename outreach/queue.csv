@@ -1,1 +1,4 @@
 id,org,email,category,city,template,personal_line,street_link,status,approved_by,sent_at
+bk-001,Berkeley Student Cooperative,housing@bsc.coop,housing,Berkeley,housing,"Many of your members across the co-op houses near campus park on the street, where a missed sweeping day is an easy ticket to get.",,approved,george,
+bk-002,UC Berkeley Off-Campus Rental Services,homeinfo@berkeley.edu,housing,Berkeley,housing,"Your office is often the first stop for students moving into off-campus rentals, and street sweeping is one of the first surprises many of them run into.",,approved,george,
+bk-003,Berkeley City Council,council@berkeleyca.gov,council,Berkeley,neighborhood,We are writing in case a free resource like this would be useful to mention in a constituent newsletter.,,approved,george,
