@@ -5,12 +5,33 @@ const DAY_INDEX = { SUN: 0, MON: 1, TUE: 2, WED: 3, THU: 4, FRI: 5, SAT: 6 };
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th'];
 
-// City holidays when sweeping is suspended (Oakland published list; Berkeley follows
-// city holidays — verify each year). ISO dates, local time.
-export const HOLIDAYS = new Set([
-  '2026-12-25', '2027-01-01', '2027-01-18', '2027-02-15', '2027-05-31',
-  '2027-07-05', '2027-09-06', '2027-11-11', '2027-11-25', '2027-11-26', '2027-12-24',
-]);
+// Holidays when sweeping is skipped, per city. ISO dates, local time. Verify each December.
+// Oakland: the city's published "no street sweeping" list (oaklandca.gov Street Sweeping page,
+//   read 2026-12-10), including observed dates.
+// Berkeley: the city's official holiday list (berkeleyca.gov City Holidays, read 2026-12-10).
+//   Berkeley doesn't publish a sweeping-specific list; its "reduced service days" are NOT
+//   skipped here until the city confirms, because skipping a real sweep costs a ticket.
+export const HOLIDAYS_BY_CITY = {
+  oakland: new Set([
+    '2026-12-25', '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-31', '2027-05-31',
+    '2027-06-18', '2027-06-19', '2027-07-04', '2027-07-05', '2027-09-06', '2027-09-09',
+    '2027-11-11', '2027-11-25', '2027-11-26', '2027-12-24', '2027-12-25',
+  ]),
+  berkeley: new Set([
+    '2026-12-25', '2027-01-01', '2027-01-18', '2027-02-12', '2027-02-15', '2027-03-29',
+    '2027-05-17', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-10-11',
+    '2027-11-11', '2027-11-25', '2027-11-26', '2027-12-24',
+  ]),
+};
+/** Holidays for a rule's city. A rule with no city gets only the holidays both cities share. */
+export function holidaysFor(city) {
+  const c = String(city || '').toLowerCase();
+  if (HOLIDAYS_BY_CITY[c]) return HOLIDAYS_BY_CITY[c];
+  const [a, b] = Object.values(HOLIDAYS_BY_CITY);
+  return new Set([...a].filter((d) => b.has(d)));
+}
+// Back-compat export: the shared set.
+export const HOLIDAYS = holidaysFor(null);
 
 const iso = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -45,19 +66,20 @@ export function parseBerkeleyDay(weekStr, dayStr) {
 }
 
 /**
- * Next sweep start on or after `from`. `rule` = { day, weeks, startHour, endHour }.
+ * Next sweep start on or after `from`. `rule` = { day, weeks, startHour, endHour, city }.
  * Skips holidays. Returns { start: Date, end: Date } or null within `horizonDays`.
  */
 export function nextSweep(rule, from = new Date(), horizonDays = 120) {
   if (!rule) return null;
   const startHour = rule.startHour ?? 8;
   const endHour = rule.endHour ?? 12;
+  const holidays = holidaysFor(rule.city);
   const base = new Date(from.getFullYear(), from.getMonth(), from.getDate());
   for (let i = 0; i <= horizonDays; i++) {
     const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
     if (d.getDay() !== rule.day) continue;
     if (!rule.weeks.includes(weekOfMonth(d))) continue;
-    if (HOLIDAYS.has(iso(d))) continue;
+    if (holidays.has(iso(d))) continue;
     const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), startHour);
     const end = new Date(d.getFullYear(), d.getMonth(), d.getDate(), endHour);
     if (end <= from) continue; // today's window already over

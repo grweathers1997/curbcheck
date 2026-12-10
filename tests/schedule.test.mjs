@@ -66,3 +66,18 @@ test('ics has monthly rule', () => {
   assert.match(ics, /RRULE:FREQ=MONTHLY;BYDAY=1MO,3MO/);
   assert.match(ics, /DTSTART;TZID=America\/Los_Angeles:20261221T080000/);
 });
+
+test('holidays are per city', async () => {
+  const { holidaysFor } = await import('../src/schedule.js');
+  // Oakland skips Farmworkers Day (Wed Mar 31 2027); Berkeley observes it on Mon Mar 29.
+  const oak = nextSweep({ day: 3, weeks: [5], startHour: 8, endHour: 11, city: 'oakland' }, new Date(2027, 2, 20));
+  assert.notEqual(oak.start.getMonth(), 2);
+  const bk = nextSweep({ day: 3, weeks: [5], startHour: 8, endHour: 12, city: 'berkeley' }, new Date(2027, 2, 20));
+  assert.equal(bk.start.getMonth(), 2);
+  assert.equal(bk.start.getDate(), 31);
+  // California Admission Day is Oakland-only.
+  assert.ok(holidaysFor('oakland').has('2027-09-09'));
+  assert.ok(!holidaysFor('berkeley').has('2027-09-09'));
+  // Both cities skip Christmas.
+  assert.ok(holidaysFor('berkeley').has('2026-12-25') && holidaysFor('oakland').has('2026-12-25'));
+});
