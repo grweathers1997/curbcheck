@@ -47,3 +47,20 @@ test('holiday page lists upcoming no-sweep days per city', () => {
   assert.match(html, /Thursday, September 9, 2027/); // Oakland-only (Admission Day)
   assert.ok(!html.includes('2026-11-26'));
 });
+
+test('street pages open with a plain answer and breadcrumbs', async () => {
+  const { scheduleSummary, summarySentence } = await import('../scripts/build_pages.mjs');
+  const rows = JSON.parse(fs.readFileSync('data/berkeley.json', 'utf8')).rows;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-'));
+  writeSite(dir, [{ city: 'oakland', cityName: 'Oakland', streets: oaklandStreets(OAK) }, { city: 'berkeley', cityName: 'Berkeley', streets: berkeleyStreets(rows) }]);
+  const college = fs.readFileSync(path.join(dir, 'streets/oakland/college-ave/index.html'), 'utf8');
+  assert.match(college, /When is street sweeping on College Ave\?/);
+  assert.match(college, /Sweeping on College Ave depends on the block: the 1st &amp; 3rd Monday[^<]*odd addresses \(1 block\)/);
+  assert.match(college, /"@type":"BreadcrumbList"/);
+  const g = scheduleSummary([
+    { range: '1–99', lo: 1, side: 'Odd addresses', when: 'a' }, { range: '100–199', lo: 101, side: 'Odd addresses', when: 'a' },
+    { range: '200–299', lo: 200, side: 'Both sides', when: 'b' },
+  ]);
+  assert.equal(g[0].when, 'a'); assert.equal(g[0].blocks, 2); assert.equal(g[0].side, 'odd');
+  assert.match(summarySentence('X St', g), /^Sweeping on X St depends on the block: the a, odd addresses \(2 blocks\); the b \(1 block\)\. Find/);
+});
