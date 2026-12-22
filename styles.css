@@ -24,3 +24,5 @@ button.primary{width:100%;background:var(--teal);color:#fff;border-color:var(--t
 .fine{font-size:12px;color:var(--mute)}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#ecfeff;color:var(--teal);margin-left:6px}
 .verdict-inline.ok{color:var(--ok)}.verdict-inline.soon{color:var(--soon);font-weight:600}.verdict-inline.now{color:var(--now);font-weight:600}
+button.save{margin-top:12px}
+button:disabled{opacity:.8;cursor:default}
