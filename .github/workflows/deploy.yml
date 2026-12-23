@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }   # workflow_run would otherwise check out the pre-refresh commit
-      - run: mkdir -p _site && cp -r CNAME index.html stats.html flyer.html og.png qr-flyer.svg styles.css config.js sw.js manifest.webmanifest icon.svg src data _site/ 2>/dev/null || true
+      - run: mkdir -p _site && cp -r CNAME index.html stats.html flyer.html og.png qr-flyer.svg styles.css config.js sw.js manifest.webmanifest icon.svg 0f4731400a7b8633b9fcbb7801ca3131.txt src data _site/ 2>/dev/null || true
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Build street pages + sitemap
@@ -29,3 +29,7 @@ jobs:
         with: { path: _site }
       - id: d
         uses: actions/deploy-pages@v4
+      - name: Notify search engines (IndexNow)
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: sleep 60 && python3 scripts/indexnow.py _site/sitemap.xml
