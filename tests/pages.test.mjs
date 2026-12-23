@@ -64,3 +64,18 @@ test('street pages open with a plain answer and breadcrumbs', async () => {
   assert.equal(g[0].when, 'a'); assert.equal(g[0].blocks, 2); assert.equal(g[0].side, 'odd');
   assert.match(summarySentence('X St', g), /^Sweeping on X St depends on the block: the a, odd addresses \(2 blocks\); the b \(1 block\)\. Find/);
 });
+
+test('today page embeds every street and links from street pages', async () => {
+  const { todayData } = await import('../scripts/build_pages.mjs');
+  const rows = JSON.parse(fs.readFileSync('data/berkeley.json', 'utf8')).rows;
+  const cities = [{ city: 'oakland', cityName: 'Oakland', streets: oaklandStreets(OAK) }, { city: 'berkeley', cityName: 'Berkeley', streets: berkeleyStreets(rows) }];
+  const d = todayData(cities);
+  assert.deepEqual(d.oakland, [['College Ave', 'college-ave', [[1, '13', 'm'], [2, '13', 'a']]]]);
+  assert.ok(d.berkeley.length > 100);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-'));
+  writeSite(dir, cities);
+  const html = fs.readFileSync(path.join(dir, 'today/index.html'), 'utf8');
+  assert.match(html, /Is there street sweeping today in Oakland and Berkeley\?/);
+  assert.match(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8'), /curbchecker.app\/today\//);
+  assert.match(fs.readFileSync(path.join(dir, 'streets/berkeley/acton/index.html'), 'utf8'), /href="\/today\/"/);
+});

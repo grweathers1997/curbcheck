@@ -113,7 +113,7 @@ function streetPage(city, cityName, name, segs) {
 <p>Sweeping days for every block of ${esc(name)} are below. Hours are approximate — check the posted sign.</p>
 <a class="cta" href="/?a=${encodeURIComponent(`${name}, ${cityName}`)}">📍 Check my exact address &amp; set a reminder</a>
 <table><thead><tr><th>Addresses</th><th>Side</th><th>Swept</th></tr></thead><tbody>${rows}</tbody></table>
-<p><a href="/streets/${city}/">All ${cityName} streets</a> · <a href="/flyer.html?street=${encodeURIComponent(`${name}, ${cityName}`)}">Print a sign for your building</a> · <a href="/holidays/">Holidays with no sweeping</a></p>`;
+<p><a href="/today/">Is there sweeping today?</a> · <a href="/streets/${city}/">All ${cityName} streets</a> · <a href="/flyer.html?street=${encodeURIComponent(`${name}, ${cityName}`)}">Print a sign for your building</a> · <a href="/holidays/">Holidays with no sweeping</a></p>`;
   const script = `<script type="module">import{nextSweep,fmtDay}from'/src/schedule.js';const R=${rules};
 document.querySelectorAll('.next').forEach(el=>{const s=nextSweep(R[+el.dataset.i]);if(s)el.textContent='Next: '+fmtDay(s.start)+' (approx.)';});</script>`;
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -174,6 +174,49 @@ export function holidayPage(holidays = HOLIDAYS_BY_CITY, now = new Date()) {
   return { url, html: shell({ title: 'Street sweeping holidays, Oakland & Berkeley | curbchecker', desc: 'Is there street sweeping on Christmas, New Year\'s Day and other holidays in Oakland and Berkeley? The no-sweeping days for each city.', canonical: url, body }) };
 }
 
+// "Is there street sweeping today?" — one page, computed in the browser so it is right every day.
+export function todayData(cities) {
+  const out = {};
+  for (const { city, streets } of cities) {
+    if (!streets.size) continue; // e.g. Oakland fetch failed at build time: leave it out rather than say 0
+    out[city] = [...streets.keys()].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map((n) => {
+      const seen = new Set();
+      const r = [];
+      for (const s of streets.get(n)) {
+        const k = `${s.rule.day}|${s.rule.weeks.join('')}|${s.startHour}`;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        r.push([s.rule.day, s.rule.weeks.join(''), s.startHour < 12 ? 'm' : 'a']);
+      }
+      return [n, slug(n), r];
+    });
+  }
+  return out;
+}
+
+export function todayPage(cities) {
+  const url = `${SITE}/today/`;
+  const data = JSON.stringify(todayData(cities)).replace(/</g, '\\u003c');
+  const body = `<h1>Is there street sweeping today in Oakland and Berkeley?</h1>
+<p class="answer" id="headline">Loading today's schedule…</p>
+<a class="cta" href="/">📍 Check my exact block</a>
+<p><a href="#" id="t0">Today</a> · <a href="#" id="t1">Tomorrow</a></p>
+<div id="lists"></div>
+<h2>How sweeping days work</h2>
+<p>Both cities sweep each block on set days of the month, such as "1st &amp; 3rd Monday" or "2nd Thursday", usually in a morning or afternoon window. Streets below have sweeping on at least one block or side on the day shown, so check your own block and the posted sign.</p>
+<p><a href="/holidays/">Holidays with no sweeping</a> · <a href="/streets/">All streets</a></p>`;
+  const script = `<script type="module">import{weekOfMonth,holidaysFor}from'/src/schedule.js';
+const D=${data},N={oakland:'Oakland',berkeley:'Berkeley'},DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function show(off){const d=new Date();d.setDate(d.getDate()+off);const w=weekOfMonth(d),label=off?'tomorrow':'today',date=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+let total=0,html='';for(const c of Object.keys(D)){const hol=holidaysFor(c).has(iso(d));const hits=hol?[]:D[c].filter(([,,r])=>r.some(([day,wk])=>day===d.getDay()&&wk.includes(String(w))));total+=hits.length;
+html+='<h2>'+N[c]+(hol?': no sweeping ('+'city holiday)':': '+hits.length+' streets')+'</h2>'+(hits.length?'<div class="cols">'+hits.map(([n,s,r])=>{const t=r.filter(([day,wk])=>day===d.getDay()&&wk.includes(String(w))).map(x=>x[2]==='m'?'AM':'PM');return'<a href="/streets/'+c+'/'+s+'/">'+n+' <span class="fine">'+[...new Set(t)].join('/')+'</span></a>'}).join('')+'</div>':'')}
+document.getElementById('headline').textContent=total?'Yes. '+date+' is the '+['','1st','2nd','3rd','4th','5th'][w]+' '+DN[d.getDay()]+' of the month, and '+total+' streets have sweeping '+label+'. Find yours below.':'No scheduled street sweeping '+label+' ('+date+') in Oakland or Berkeley.';
+document.getElementById('lists').innerHTML=html;}
+document.getElementById('t0').onclick=e=>{e.preventDefault();show(0)};document.getElementById('t1').onclick=e=>{e.preventDefault();show(1)};show(0);</script>`;
+  return { url, html: shell({ title: 'Is there street sweeping today? Oakland & Berkeley | curbchecker', desc: 'Is street sweeping happening today in Oakland or Berkeley? See every street swept today and tomorrow, and check your block for free.', canonical: url, body, script }) };
+}
+
 export function writeSite(outDir, cities) {
   const urls = [`${SITE}/`];
   const write = (rel, html) => { const p = path.join(outDir, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, html); };
@@ -194,6 +237,9 @@ export function writeSite(outDir, cities) {
   const hol = holidayPage();
   write('holidays/index.html', hol.html);
   urls.push(hol.url);
+  const tod = todayPage(cities);
+  write('today/index.html', tod.html);
+  urls.push(tod.url);
   write('streets/index.html', shell({ title: 'Street sweeping schedules — Oakland & Berkeley | curbchecker', desc: 'Street sweeping schedules by street for Oakland and Berkeley.', canonical: `${SITE}/streets/`, body: `<h1>Street sweeping schedules</h1><ul>${hub.join('')}</ul>` }));
   urls.push(`${SITE}/streets/`);
   const today = new Date().toISOString().slice(0, 10);

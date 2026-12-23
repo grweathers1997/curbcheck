@@ -193,9 +193,14 @@ async function check(place, source) {
     renderHome(true);
     $('save-home').textContent = '✓ Saved — it will show first next time';
     $('save-home').disabled = true;
+    const note = $('save-home').nextElementSibling;
+    if (note) {
+      note.innerHTML = 'Neighbors and roommates park here too. <a href="#" id="share-nudge">Send them this block →</a>';
+      $('share-nudge').onclick = (e) => { e.preventDefault(); track('share-nudge'); $('share').click(); };
+    }
   };
   $('share').onclick = async () => {
-    const url = `${location.origin}/?a=${encodeURIComponent(place.label || data.street)}`;
+    const url = `${location.origin}/?a=${encodeURIComponent(place.label || data.street)}&src=share`;
     try {
       if (navigator.share) await navigator.share({ title: 'curbchecker', text: 'Street sweeping for this block:', url });
       else { await navigator.clipboard.writeText(url); $('share').textContent = '✓ Link copied'; }
