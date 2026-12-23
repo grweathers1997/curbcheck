@@ -156,6 +156,8 @@ async function check(place, source) {
   (data.geoms || []).forEach((g) => g?.paths && L.polyline(g.paths.map((p) => p.map(([x, y]) => [y, x])), { color: '#0f766e', weight: 6 }).addTo(layer));
   track(`check-${source}`);
 
+  const saved = store.get(HOME_KEY);
+  const isHome = !!saved && saved.place.lat === place.lat && saved.place.lon === place.lon;
   const covered = place.city.includes('berkeley') || place.city.includes('oakland');
   if (!covered) {
     out.innerHTML = `<p class="verdict unknown">Not covered yet</p><p class="where">${place.label || 'This spot'} — curbchecker covers Oakland and Berkeley for now.</p>`;
@@ -177,15 +179,20 @@ async function check(place, source) {
     <p class="verdict ${top.status}">${knowSide ? top.headline : 'Depends which side you’re on'}</p>
     <p class="where">${place.label || data.street}</p>
     ${rendered.map((r) => r.html).join('')}
+    ${isHome ? '' : `<button id="save-home" class="primary save">⭐ Save as my street</button>
+    <p class="note">Next time you open curbchecker, your street's answer shows up first. Saved only on this phone.</p>`}
     <div class="actions">
-      <button id="save-home">⭐ This is my street</button>
       <button id="add-cal">📅 Remind me</button>
       <button id="share">🔗 Share</button>
     </div>
     <p class="note">Reminders go into your phone's calendar (alerts 12h and 1h before). Hours are approximate — the posted sign wins.</p>`;
-  $('save-home').onclick = () => {
+  if ($('save-home')) $('save-home').onclick = () => {
     store.set(HOME_KEY, { place, savedAt: Date.now() });
-    track('save-home'); renderHome(); $('save-home').textContent = '✓ Saved';
+    track('save-home');
+    onceThisWeek('homeWeek', 'wau-home'); // count this week, not only from the next visit
+    renderHome(true);
+    $('save-home').textContent = '✓ Saved — it will show first next time';
+    $('save-home').disabled = true;
   };
   $('share').onclick = async () => {
     const url = `${location.origin}/?a=${encodeURIComponent(place.label || data.street)}`;
@@ -212,15 +219,16 @@ async function check(place, source) {
   };
 }
 
-async function renderHome() {
+async function renderHome(justSaved = false) {
   const h = store.get(HOME_KEY);
   const card = $('home-card');
   if (!h) { card.classList.add('hidden'); return; }
   card.classList.remove('hidden');
-  card.innerHTML = `<p class="where">⭐ My street<span class="pill">${h.place.label}</span></p>
-    <p class="where">Tap to check · <a href="#" id="forget">forget</a></p>`;
+  card.innerHTML = `<p class="where">⭐ My street<span class="pill">${esc(h.place.label)}</span></p>
+    <p class="where">${justSaved ? 'Saved' : 'Answer shown below'} · <a href="#" id="forget">forget</a></p>`;
   card.onclick = (e) => { if (e.target.id === 'forget') { e.preventDefault(); store.del(HOME_KEY); renderHome(); return; } check(h.place, 'home'); };
 }
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 // ---------- wiring ----------
 $('locate').onclick = () => {
@@ -244,6 +252,11 @@ $('addr-form').onsubmit = async (e) => {
 };
 renderHome();
 track('open');
+// Returning with a saved street: show its answer right away (unless a shared link asks for another address).
+try {
+  const h = store.get(HOME_KEY);
+  if (h && !new URLSearchParams(location.search).get('a')) check(h.place, 'home');
+} catch (_) { /* ignore */ }
 // Channel attribution: links we share carry ?src=<channel> (e.g. email-nbhd, newsletter-d1).
 try {
   const src = (new URLSearchParams(location.search).get('src') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
