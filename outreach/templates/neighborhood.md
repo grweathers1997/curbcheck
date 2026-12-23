@@ -13,6 +13,8 @@ If it seems useful for your neighbors, feel free to share it in a newsletter, an
 
 Every street has its own page too, for example {street_link}
 
+If your group has a website, there's also a small free box residents can use to check their own block. Copy-paste code is here: https://curbchecker.app/widget.html
+
 If something on it is wrong for your area, just reply and we'll fix it. And if you'd rather not hear from us again, reply "no thanks" and we won't write again.
 
 Thank you for what you do for the neighborhood,
