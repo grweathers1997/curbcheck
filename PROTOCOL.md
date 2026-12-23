@@ -26,9 +26,11 @@ Claude may merge a pull request **without waiting for George** when all of these
 
 George still sees everything: every PR is labeled `needs-george`, and its HANDOFF says what it does. George can revert or veto any change at any time. If Claude is unsure, it waits for George.
 
+### Outreach (standing approval from George, 2026-12-23)
+Claude may change outreach template wording and send daily batches to all five categories in GROWTH.md without per-batch review, within the Outreach rules below.
+
 ### Always needs George (no standing approval)
-- Sending to any new outreach category, or changing an outreach template's wording.
-- Each outreach batch during the first two weeks (through 2026-12-23).
+- Adding an outreach category beyond the five in GROWTH.md.
 - Anything that costs money, creates accounts, adds a secret, or changes repo or DNS settings.
 - Anything that collects personal data beyond the anonymous counters.
 

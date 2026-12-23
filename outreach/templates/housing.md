@@ -9,6 +9,8 @@ Street-sweeping tickets are one of the most common costs for people new to {city
 It's free, with no ads and no sign-up, and we're not asking for anything in return. If it would help your residents, a line in a move-in packet, a newsletter or a resources page would reach people right when they need it:
 {link}
 
+For a website or resident portal, there's also a small free box residents can use to check their own address: https://curbchecker.app/widget.html
+
 If anything is wrong for your area, reply and we'll fix it. If you'd rather not hear from us, reply "no thanks" and we won't write again.
 
 With thanks,

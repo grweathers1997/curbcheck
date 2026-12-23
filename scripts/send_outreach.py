@@ -6,7 +6,7 @@ SMTP_APP_PASSWORD repo secrets exist; otherwise it does a dry run and prints wha
 outreach/queue.csv columns:
   id,org,email,category,city,template,personal_line,street_link,status,approved_by,sent_at
   status: draft | approved | sent | skip
-  Before 2026-12-24 a row also needs approved_by=george (first-two-weeks rule).
+  Before 2026-12-23 a row also needed approved_by=george (lifted by George that day).
 """
 import csv
 import datetime as dt
@@ -22,7 +22,7 @@ Q = ROOT / "outreach/queue.csv"
 DNC = ROOT / "outreach/do-not-contact.txt"
 TPL = ROOT / "outreach/templates"
 DAILY_CAP = 15
-GEORGE_GATE_UNTIL = dt.date(2026, 12, 24)
+GEORGE_GATE_UNTIL = dt.date(2026, 12, 23)  # George lifted per-batch review on 2026-12-23
 FIELDS = ["id", "org", "email", "category", "city", "template", "personal_line", "street_link", "status", "approved_by", "sent_at"]
 
 

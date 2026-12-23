@@ -10,12 +10,12 @@
 | Search: street pages, sitemap (live), new cities | Claude | per city | Yes (standing approval) |
 | Search: "is sweeping today / this month" pages for holidays and the monthly calendar | Claude | monthly | Yes |
 | Built-in sharing: share links (live), "send to roommates" prompt, embeddable widget | Claude | once | Yes |
-| Outreach: honest emails to organizations, 15/day max, Tue–Fri | Claude | daily | Batches need George through 12/23; after that, existing categories run on standing approval |
+| Outreach: honest emails to organizations, 15/day max, Tue–Fri | Claude | daily | Yes (standing approval, 2026-12-23) |
 | Data quality: "this is wrong" reports become fixes | Claude | weekly | Yes |
 | Weekly summary email to George | scheduled task | Mondays | Yes |
 
-## Outreach categories (George approves each new category)
-Approved by George, 2026-12-09: `housing`, `council`.
+## Outreach categories
+Approved by George: `housing`, `council` (2026-12-09); all five below (2026-12-23). A sixth category needs George.
 1. `nbhd`: neighborhood associations and councils (Oakland NCPCs, Berkeley neighborhood associations)
 2. `housing`: UC Berkeley housing, student co-ops, tenant unions, property managers' public contact lines
 3. `library`: branch libraries (resource lists, bulletin boards)
