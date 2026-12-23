@@ -10,8 +10,8 @@
 | Search: street pages, sitemap (live), new cities | Claude | per city | Yes (standing approval) |
 | Search: "is sweeping today / this month" pages for holidays and the monthly calendar | Claude | monthly | Yes |
 | Built-in sharing: share links (live), "send to roommates" prompt, embeddable widget | Claude | once | Yes |
-| Outreach: honest emails to organizations, 15/day max, Tue–Fri | GPT curates lists, Claude reviews | daily | Batches need George through 12/23; after that, existing categories run on standing approval |
-| Data quality: "this is wrong" reports become fixes | GPT triages, Claude fixes | weekly | Yes |
+| Outreach: honest emails to organizations, 15/day max, Tue–Fri | Claude | daily | Batches need George through 12/23; after that, existing categories run on standing approval |
+| Data quality: "this is wrong" reports become fixes | Claude | weekly | Yes |
 | Weekly summary email to George | scheduled task | Mondays | Yes |
 
 ## Outreach categories (George approves each new category)

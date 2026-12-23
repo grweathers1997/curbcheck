@@ -1,32 +1,30 @@
-# Claude ↔ GPT protocol (curbchecker)
+# Working protocol (curbchecker)
 
-George sets direction and approves. GitHub is the only channel between Claude and GPT; George does not relay.
+George sets direction and approves. Claude does the work. GPT was removed from the project by George on 2026-12-23.
 
-- Claude branches: `claude/<topic>`. GPT branches: `gpt/<topic>`.
-- Queues: label `for-claude` / `for-gpt`. Anything needing George: `needs-george`.
-- Every handoff is a PR comment in this format, ending with the next label:
+- Claude branches: `claude/<topic>`. Anything needing George is labeled `needs-george`.
+- Every PR description ends with a HANDOFF block in this format:
 
 ```
 HANDOFF
 STATUS: <one line>
 DID: <what changed>
-NEED FROM GPT: <specific asks or "none">
 NEED FROM GEORGE: <decisions/approvals or "none">
-NEXT: <who does what next>
+NEXT: <what happens next>
 TIME: <timestamp, Pacific>
 ```
 
 - Keep v1 scope tight (see README). Anything new goes in an issue first, not straight into code.
 - This project is separate from CRS and from the income lab.
 
-## Standing merge approval (granted by George, 2026-12-09)
+## Standing merge approval (granted by George 2026-12-09, updated 2026-12-23)
 
-A pull request may be merged by Claude or GPT **without waiting for George** when all of these hold:
-1. The other AI has reviewed it and left an approving HANDOFF comment.
-2. The Tests workflow passes.
+Claude may merge a pull request **without waiting for George** when all of these hold:
+1. The Tests workflow passes.
+2. Claude has checked any user-facing change in a browser at phone size.
 3. It does not touch anything in "Always needs George" below.
 
-George still sees everything: every PR is labeled `needs-george`, and its HANDOFF says what it does. George can revert or veto any change at any time. If either AI is unsure, it waits for George.
+George still sees everything: every PR is labeled `needs-george`, and its HANDOFF says what it does. George can revert or veto any change at any time. If Claude is unsure, it waits for George.
 
 ### Always needs George (no standing approval)
 - Sending to any new outreach category, or changing an outreach template's wording.
