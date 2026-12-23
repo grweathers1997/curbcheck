@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a street-sweeping check to your website | curbchecker</title>
+<meta name="description" content="A free box for neighborhood association, tenant and building websites: residents type an address and see their next street-sweeping day in Oakland or Berkeley.">
+<link rel="canonical" href="https://curbchecker.app/widget.html">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+  body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111827; background: #f8fafc; }
+  main { max-width: 720px; margin: 0 auto; padding: 16px; } a { color: #0f766e; } h1 { font-size: 24px; line-height: 1.25; }
+  textarea { width: 100%; box-sizing: border-box; font: 13px/1.4 ui-monospace, Menlo, monospace; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; height: 92px; }
+  button { font: inherit; font-weight: 600; background: #0f766e; color: #fff; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; margin-top: 6px; }
+  .fine { font-size: 12px; color: #6b7280; } iframe { width: 100%; height: 210px; border: 0; }
+</style>
+</head>
+<body>
+<main>
+  <a href="/" style="font-weight:700;text-decoration:none;color:#111827"><span style="color:#0f766e">●</span> curbchecker</a>
+  <h1>Add a street-sweeping check to your website</h1>
+  <p>For neighborhood associations, tenant groups, buildings and newsletters in Oakland and Berkeley. Residents type their address and get their block's next sweeping day, with a free calendar reminder. It's free, with no ads, no sign-up and no tracking of who uses it.</p>
+  <h2>Preview</h2>
+  <iframe src="/embed.html?site=preview" title="Street sweeping check"></iframe>
+  <h2>Copy this code</h2>
+  <p>Paste it into your site's HTML. Replace <b>your-group</b> with a short name for your site, so we can see which neighborhoods it helps. That name is the only thing we see.</p>
+  <textarea id="code" readonly><iframe src="https://curbchecker.app/embed.html?site=your-group" title="Street sweeping check" style="width:100%;max-width:540px;height:210px;border:0"></iframe></textarea>
+  <button id="copy">Copy code</button>
+  <h2>Prefer a plain link?</h2>
+  <p>Link to <a href="/">https://curbchecker.app</a>, or to a street's page from <a href="/streets/">the street list</a>. For a lobby or laundry room, <a href="/flyer.html">print a sign with a QR code</a>.</p>
+  <p class="fine">curbchecker is a free community tool built on city open data. Not affiliated with the City of Oakland or the City of Berkeley. The posted sign always wins.</p>
+</main>
+<script>
+  document.getElementById('copy').onclick = function () {
+    var t = document.getElementById('code'); t.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(
+      function () { document.getElementById('copy').textContent = 'Copied'; },
+      function () { document.execCommand('copy'); document.getElementById('copy').textContent = 'Copied'; });
+  };
+</script>
+</body>
+</html>

@@ -241,7 +241,7 @@ export function writeSite(outDir, cities) {
   write('today/index.html', tod.html);
   urls.push(tod.url);
   write('streets/index.html', shell({ title: 'Street sweeping schedules — Oakland & Berkeley | curbchecker', desc: 'Street sweeping schedules by street for Oakland and Berkeley.', canonical: `${SITE}/streets/`, body: `<h1>Street sweeping schedules</h1><ul>${hub.join('')}</ul>` }));
-  urls.push(`${SITE}/streets/`);
+  urls.push(`${SITE}/streets/`, `${SITE}/widget.html`);
   const today = new Date().toISOString().slice(0, 10);
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /stats.html\nSitemap: ${SITE}/sitemap.xml\n`);
